@@ -2,10 +2,60 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Dossier.Validation;
 using Xunit;
 
 public sealed class ValidationTests(ServerFactory factory) : IClassFixture<ServerFactory>
 {
+    [Theory]
+    [InlineData("January 2025", true)]
+    [InlineData("Jan 2025", true)]
+    [InlineData("2025", true)]
+    [InlineData("Summer 2025", false)]
+    [InlineData("03-25/2025", false)]
+    public void Resume_dates_use_supported_formats(string date, bool valid)
+    {
+        var payload = JsonNode.Parse(
+            """{"title":"Test","contact":{"full_name":"Jane"},"sections":[{"type":"projects","title":"Projects","projects":[{"name":"Test","technologies":[],"bullets":[]}]}]}"""
+        )!;
+        payload["sections"]![0]!["projects"]![0]!["start_date"] = date;
+        var errors = new PayloadValidator().Validate(payload, true);
+        Assert.Equal(valid, errors.Count == 0);
+    }
+
+    [Theory]
+    [InlineData("17 September 2025", true)]
+    [InlineData("17 Sep 2025", true)]
+    [InlineData("2025-09-17", false)]
+    public void Cover_letter_dates_use_letter_formats(string date, bool valid)
+    {
+        var payload = JsonNode.Parse(
+            """{"title":"Test","body":"Hello","contact":{"full_name":"Jane"}}"""
+        )!;
+        payload["date"] = date;
+        var errors = new PayloadValidator().Validate(payload, false);
+        Assert.Equal(valid, errors.Count == 0);
+    }
+
+    [Theory]
+    [InlineData("", "2025", true)]
+    [InlineData("2021", "", false)]
+    [InlineData("2021", "2025", true)]
+    [InlineData("2021", "In progress", true)]
+    public void Education_start_requires_an_end_or_progress(string start, string end, bool valid)
+    {
+        var payload = JsonNode.Parse(
+            """{"title":"Test","contact":{"full_name":"Jane"},"sections":[{"type":"education","title":"Education","institutions":[{"name":"School","degree":"Degree"}]}]}"""
+        )!;
+        var institution = payload["sections"]![0]!["institutions"]![0]!;
+        if (start.Length > 0)
+            institution["start_date"] = start;
+        if (end.Length > 0)
+            institution["end_date"] = end;
+        Assert.Equal(valid, new PayloadValidator().Validate(payload, true).Count == 0);
+    }
+
     [Theory]
     [InlineData("{\"title\":\"\",\"contact\":{},\"sections\":[]}")]
     [InlineData(
