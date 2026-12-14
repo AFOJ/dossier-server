@@ -52,12 +52,20 @@ public sealed class DocumentEndpointTests(ServerFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("COMPILE_ERROR", body.GetProperty("error").GetProperty("code").GetString());
-        Assert.Contains("Missing", body.GetProperty("error").GetProperty("details")[0].GetString());
+        Assert.Equal(
+            "Could not generate the PDF. Please try again.",
+            body.GetProperty("error").GetProperty("message").GetString()
+        );
+        Assert.Empty(body.GetProperty("error").GetProperty("details").EnumerateArray());
+        Assert.DoesNotContain("/tmp/dossier-private", await response.Content.ReadAsStringAsync());
     }
 
     private sealed class FailingCompiler : IPdfCompiler
     {
         public Task<byte[]> CompileAsync(string source, CancellationToken cancellationToken) =>
-            throw new CompileException("tectonic exited with an error", "Missing character");
+            throw new CompileException(
+                "tectonic exited with an error",
+                "/tmp/dossier-private: Missing character"
+            );
     }
 }

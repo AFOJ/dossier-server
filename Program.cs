@@ -47,9 +47,19 @@ app.Use(
         }
         catch (CompileException error)
         {
-            context.Response.StatusCode = error.Message == "compilation queue is full" ? 503 : 422;
+            var busy = error.Message == "compilation queue is full";
+            if (busy)
+            {
+                app.Logger.LogWarning("PDF compilation queue is full");
+            }
+            else
+            {
+                app.Logger.LogError(error, "PDF compilation failed: {Excerpt}", error.Excerpt);
+            }
+
+            context.Response.StatusCode = busy ? 503 : 422;
             await context.Response.WriteAsJsonAsync(
-                ApiErrors.Compile(error.Message, error.Excerpt)
+                busy ? ApiErrors.CompileBusy() : ApiErrors.Compile()
             );
         }
         catch (BadHttpRequestException)
