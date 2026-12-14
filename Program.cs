@@ -54,7 +54,7 @@ app.Use(
             }
             else
             {
-                app.Logger.LogError(error, "PDF compilation failed: {Excerpt}", error.Excerpt);
+                app.Logger.LogError("PDF compilation failed");
             }
 
             context.Response.StatusCode = busy ? 503 : 422;
@@ -62,10 +62,13 @@ app.Use(
                 busy ? ApiErrors.CompileBusy() : ApiErrors.Compile()
             );
         }
-        catch (BadHttpRequestException)
+        catch (BadHttpRequestException error)
         {
-            context.Response.StatusCode = 400;
-            await context.Response.WriteAsJsonAsync(ApiErrors.MalformedRequest());
+            var tooLarge = error.StatusCode == StatusCodes.Status413PayloadTooLarge;
+            context.Response.StatusCode = tooLarge ? StatusCodes.Status413PayloadTooLarge : 400;
+            await context.Response.WriteAsJsonAsync(
+                tooLarge ? ApiErrors.RequestTooLarge() : ApiErrors.MalformedRequest()
+            );
         }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
@@ -73,7 +76,7 @@ app.Use(
         }
         catch (Exception error)
         {
-            app.Logger.LogError(error, "Request failed");
+            app.Logger.LogError("Request failed: {ExceptionType}", error.GetType().Name);
             if (!context.Response.HasStarted)
             {
                 context.Response.StatusCode = 500;

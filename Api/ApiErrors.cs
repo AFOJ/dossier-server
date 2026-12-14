@@ -12,6 +12,9 @@ public static class ApiErrors
     public static ErrorEnvelope MalformedRequest() =>
         new(new("MALFORMED_REQUEST", "Malformed request body", []));
 
+    public static ErrorEnvelope RequestTooLarge() =>
+        new(new("REQUEST_TOO_LARGE", "Document exceeds the 1 MiB request limit", []));
+
     public static ErrorEnvelope NotFound() => new(new("NOT_FOUND", "Route not found", []));
 
     public static ErrorEnvelope Compile() =>
