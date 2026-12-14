@@ -60,6 +60,25 @@ public sealed class DocumentEndpointTests(ServerFactory factory) : IClassFixture
         Assert.DoesNotContain("/tmp/dossier-private", await response.Content.ReadAsStringAsync());
     }
 
+    [Fact]
+    public async Task Busy_compiler_returns_distinct_error_code()
+    {
+        using var busyFactory = new ServerFactory(new BusyCompiler());
+        using var client = busyFactory.CreateClient();
+        var request = new
+        {
+            title = "Test",
+            contact = new { full_name = "Jane" },
+            sections = Array.Empty<object>(),
+        };
+        var response = await client.PostAsJsonAsync("/api/resumes/process", request);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("COMPILE_BUSY", body.GetProperty("error").GetProperty("code").GetString());
+        Assert.Empty(body.GetProperty("error").GetProperty("details").EnumerateArray());
+    }
+
     private sealed class FailingCompiler : IPdfCompiler
     {
         public Task<byte[]> CompileAsync(string source, CancellationToken cancellationToken) =>
@@ -67,5 +86,11 @@ public sealed class DocumentEndpointTests(ServerFactory factory) : IClassFixture
                 "tectonic exited with an error",
                 "/tmp/dossier-private: Missing character"
             );
+    }
+
+    private sealed class BusyCompiler : IPdfCompiler
+    {
+        public Task<byte[]> CompileAsync(string source, CancellationToken cancellationToken) =>
+            throw new CompileException("compilation queue is full", "");
     }
 }

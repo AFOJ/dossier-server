@@ -65,7 +65,7 @@ app.Use(
         catch (BadHttpRequestException)
         {
             context.Response.StatusCode = 400;
-            await context.Response.WriteAsJsonAsync(ApiErrors.Validation("Malformed request body"));
+            await context.Response.WriteAsJsonAsync(ApiErrors.MalformedRequest());
         }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
@@ -126,7 +126,7 @@ static async Task<IResult> Process(
     }
     catch (JsonException)
     {
-        return Results.Json(ApiErrors.Validation("Malformed request body"), statusCode: 400);
+        return Results.Json(ApiErrors.MalformedRequest(), statusCode: 400);
     }
 
     var issues = validator.Validate(payload, resume);

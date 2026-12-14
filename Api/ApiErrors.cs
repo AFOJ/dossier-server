@@ -6,10 +6,11 @@ public sealed record ErrorEnvelope(ApiError Error);
 
 public static class ApiErrors
 {
-    public static ErrorEnvelope Validation(
-        string message = "Invalid request",
-        IReadOnlyList<object>? details = null
-    ) => new(new("VALIDATION_ERROR", message, details ?? []));
+    public static ErrorEnvelope Validation(IReadOnlyList<object>? details = null) =>
+        new(new("VALIDATION_ERROR", "Invalid request", details ?? []));
+
+    public static ErrorEnvelope MalformedRequest() =>
+        new(new("MALFORMED_REQUEST", "Malformed request body", []));
 
     public static ErrorEnvelope NotFound() => new(new("NOT_FOUND", "Route not found", []));
 
@@ -17,7 +18,7 @@ public static class ApiErrors
         new(new("COMPILE_ERROR", "Could not generate the PDF. Please try again.", []));
 
     public static ErrorEnvelope CompileBusy() =>
-        new(new("COMPILE_ERROR", "PDF generation is busy. Please try again shortly.", []));
+        new(new("COMPILE_BUSY", "PDF generation is busy. Please try again shortly.", []));
 
     public static ErrorEnvelope Internal() =>
         new(new("INTERNAL_ERROR", "Unexpected server error", []));

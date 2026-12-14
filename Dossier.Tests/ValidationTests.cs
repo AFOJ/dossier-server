@@ -86,6 +86,9 @@ public sealed class ValidationTests(ServerFactory factory) : IClassFixture<Serve
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("VALIDATION_ERROR", body.GetProperty("error").GetProperty("code").GetString());
+        Assert.Equal(
+            "MALFORMED_REQUEST",
+            body.GetProperty("error").GetProperty("code").GetString()
+        );
     }
 }
