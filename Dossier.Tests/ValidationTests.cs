@@ -27,6 +27,12 @@ public sealed class ValidationTests(ServerFactory factory) : IClassFixture<Serve
     [Theory]
     [InlineData("17 September 2025", true)]
     [InlineData("17 Sep 2025", true)]
+    [InlineData("11 September 2026", true)]
+    [InlineData("29 Feb 2024", true)]
+    [InlineData("29 Feb 2025", false)]
+    [InlineData("31 April 2025", false)]
+    [InlineData("99 September 2025", false)]
+    [InlineData("September 11, 2026", false)]
     [InlineData("2025-09-17", false)]
     public void Cover_letter_dates_use_letter_formats(string date, bool valid)
     {
