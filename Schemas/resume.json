@@ -178,12 +178,12 @@
               "start_date": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "\\S"
+                "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4})$"
               },
               "end_date": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "\\S"
+                "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4}|Present|In progress)$"
               },
               "location": {
                 "type": "string",
@@ -195,7 +195,9 @@
                 "minLength": 1,
                 "pattern": "\\S"
               }
-            }
+            },
+            "if": { "required": ["start_date"] },
+            "then": { "required": ["end_date"] }
           }
         }
       }
@@ -288,14 +290,14 @@
               "start_date": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "\\S"
+                "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4})$"
               },
               "end_date": {
                 "anyOf": [
                   {
                     "type": "string",
                     "minLength": 1,
-                    "pattern": "\\S"
+                    "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4}|Present|In progress)$"
                   },
                   {
                     "type": "null"
@@ -331,12 +333,12 @@
                     "start_date": {
                       "type": "string",
                       "minLength": 1,
-                      "pattern": "\\S"
+                      "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4})$"
                     },
                     "end_date": {
                       "type": "string",
                       "minLength": 1,
-                      "pattern": "\\S"
+                      "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4}|Present|In progress)$"
                     },
                     "bullets": {
                       "type": "array",
@@ -434,7 +436,7 @@
         "date": {
           "type": "string",
           "minLength": 1,
-          "pattern": "\\S"
+          "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4})$"
         }
       },
       "if": {
@@ -505,12 +507,12 @@
         "start_date": {
           "type": "string",
           "minLength": 1,
-          "pattern": "\\S"
+          "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4})$"
         },
         "end_date": {
           "type": "string",
           "minLength": 1,
-          "pattern": "\\S"
+          "pattern": "^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December) [0-9]{4}|[0-9]{4}|Present|In progress)$"
         },
         "bullets": {
           "type": "array",

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -55,6 +56,21 @@ public sealed class PayloadValidator
             if (!options.Any(option => Valid(value, option!, root)))
             {
                 errors.Add(new(path, "must match a schema in anyOf"));
+            }
+            else if (
+                path == "/date"
+                && value is JsonValue dateValue
+                && dateValue.TryGetValue<string>(out var date)
+                && !DateOnly.TryParseExact(
+                    date,
+                    ["d MMM yyyy", "d MMMM yyyy"],
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out _
+                )
+            )
+            {
+                errors.Add(new(path, "must be a real calendar date"));
             }
 
             return;

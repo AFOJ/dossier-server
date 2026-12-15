@@ -47,15 +47,28 @@ app.Use(
         }
         catch (CompileException error)
         {
-            context.Response.StatusCode = error.Message == "compilation queue is full" ? 503 : 422;
+            var busy = error.Message == "compilation queue is full";
+            if (busy)
+            {
+                app.Logger.LogWarning("PDF compilation queue is full");
+            }
+            else
+            {
+                app.Logger.LogError("PDF compilation failed");
+            }
+
+            context.Response.StatusCode = busy ? 503 : 422;
             await context.Response.WriteAsJsonAsync(
-                ApiErrors.Compile(error.Message, error.Excerpt)
+                busy ? ApiErrors.CompileBusy() : ApiErrors.Compile()
             );
         }
-        catch (BadHttpRequestException)
+        catch (BadHttpRequestException error)
         {
-            context.Response.StatusCode = 400;
-            await context.Response.WriteAsJsonAsync(ApiErrors.Validation("Malformed request body"));
+            var tooLarge = error.StatusCode == StatusCodes.Status413PayloadTooLarge;
+            context.Response.StatusCode = tooLarge ? StatusCodes.Status413PayloadTooLarge : 400;
+            await context.Response.WriteAsJsonAsync(
+                tooLarge ? ApiErrors.RequestTooLarge() : ApiErrors.MalformedRequest()
+            );
         }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
@@ -63,7 +76,7 @@ app.Use(
         }
         catch (Exception error)
         {
-            app.Logger.LogError(error, "Request failed");
+            app.Logger.LogError("Request failed: {ExceptionType}", error.GetType().Name);
             if (!context.Response.HasStarted)
             {
                 context.Response.StatusCode = 500;
@@ -116,7 +129,7 @@ static async Task<IResult> Process(
     }
     catch (JsonException)
     {
-        return Results.Json(ApiErrors.Validation("Malformed request body"), statusCode: 400);
+        return Results.Json(ApiErrors.MalformedRequest(), statusCode: 400);
     }
 
     var issues = validator.Validate(payload, resume);
